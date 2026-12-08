@@ -148,7 +148,7 @@ function showCheckout() {
 
 
 const GOOGLE_SCRIPT_URL =
-  "PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE";
+  "https://script.google.com/macros/s/AKfycbwxNjy6XhI84zlRn4yYVynPxDbGR2Zgsn6oktoO14h5_hZ7T30prggsMpv7FVo-j8Q/exec";
 
 document.getElementById("confirm-order")
   .addEventListener("click", async function() {
