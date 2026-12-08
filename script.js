@@ -150,6 +150,90 @@ function showCheckout() {
 const GOOGLE_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbwxNjy6XhI84zlRn4yYVynPxDbGR2Zgsn6oktoO14h5_hZ7T30prggsMpv7FVo-j8Q/exec";
 
+function loadLocalOrders() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("ebenezerOrders") || "[]"
+    );
+  } catch (error) {
+    console.error("Could not read local orders:", error);
+    return [];
+  }
+}
+
+function saveLocalOrders(orders) {
+  localStorage.setItem(
+    "ebenezerOrders",
+    JSON.stringify(orders)
+  );
+}
+
+// NOTE: the Apps Script endpoint is requested with mode: "no-cors",
+// so the response is opaque — a resolved fetch means "sent", not
+// "confirmed in the sheet". We record sync status locally and retry.
+async function postOrderToSheet(order) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(function() {
+    controller.abort();
+  }, 15000);
+
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+      body: JSON.stringify(order),
+      keepalive: true,
+      signal: controller.signal
+    });
+    return true;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+async function retryUnsyncedOrders(options) {
+  const silent = !options || options.silent !== false;
+  const orders = loadLocalOrders();
+  const pending = orders.filter(function(order) {
+    return !order.synced;
+  });
+
+  if (pending.length === 0) {
+    if (!silent) alert("All saved orders are already synced.");
+    return true;
+  }
+
+  let failed = 0;
+
+  for (const order of pending) {
+    try {
+      await postOrderToSheet(order);
+      order.synced = true;
+    } catch (error) {
+      failed += 1;
+      console.error("Retry failed for " + order.id + ":", error);
+    }
+  }
+
+  saveLocalOrders(orders);
+
+  if (failed > 0) {
+    if (!silent) {
+      alert(
+        failed + " order(s) still not synced. " +
+        "Check the script deployment, then try again."
+      );
+    }
+    return false;
+  }
+
+  if (!silent) alert("Pending orders synced.");
+  return true;
+}
+
 document.getElementById("confirm-order")
   .addEventListener("click", async function() {
 
@@ -159,31 +243,35 @@ document.getElementById("confirm-order")
     button.disabled = true;
     button.textContent = "Submitting Order...";
 
+    // Save locally first so the order is never lost.
+    const orders = loadLocalOrders();
+    currentOrder.synced = false;
+    orders.push(currentOrder);
+    saveLocalOrders(orders);
+
     try {
       // Send order to Google Sheets
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8"
-        },
-        body: JSON.stringify(currentOrder)
+      await postOrderToSheet(currentOrder);
+      currentOrder.synced = true;
+
+      const saved = loadLocalOrders();
+      const match = saved.find(function(order) {
+        return order.id === currentOrder.id;
       });
-
-      // Keep a local backup too
-      const orders = JSON.parse(
-        localStorage.getItem("ebenezerOrders") || "[]"
-      );
-
-      orders.push(currentOrder);
-
-      localStorage.setItem(
-        "ebenezerOrders",
-        JSON.stringify(orders)
-      );
+      if (match) {
+        match.synced = true;
+        saveLocalOrders(saved);
+      }
 
       document.getElementById("success-id").textContent =
         "Order ID: " + currentOrder.id;
+
+      const syncNote = document.getElementById("success-sync-note");
+      if (syncNote) {
+        syncNote.textContent =
+          "Sent to the church order sheet. " +
+          "Please wait for confirmation from EbenEzer.";
+      }
 
       document.getElementById("checkout").classList.add("hidden");
       document.getElementById("success").classList.remove("hidden");
@@ -193,7 +281,6 @@ document.getElementById("confirm-order")
       orderForm.reset();
 
       currentOrder = null;
-      renderAdminOrders();
 
       document.getElementById("success")
         .scrollIntoView({ behavior: "smooth" });
@@ -204,7 +291,40 @@ document.getElementById("confirm-order")
       );
 
     } catch (error) {
-      alert("Unable to submit the order. Please try again.");
+      console.error("Order sync failed:", error);
+
+      const saved = loadLocalOrders();
+
+      document.getElementById("success-id").textContent =
+        "Order ID: " + currentOrder.id;
+
+      const syncNote = document.getElementById("success-sync-note");
+      if (syncNote) {
+        const reason = error && error.name === "AbortError"
+          ? "The request timed out."
+          : "There was a network problem.";
+        syncNote.textContent =
+          "Saved on this device, but NOT synced to the sheet. " +
+          reason + " It will be retried automatically.";
+      }
+
+      document.getElementById("checkout").classList.add("hidden");
+      document.getElementById("success").classList.remove("hidden");
+
+      cart = {};
+      renderCart();
+      orderForm.reset();
+
+      currentOrder = null;
+
+      document.getElementById("success")
+        .scrollIntoView({ behavior: "smooth" });
+
+      alert(
+        "Order saved on this device, but it did NOT reach " +
+        "Google Sheets (" + (error && error.message || "network error") + "). " +
+        "It will be retried automatically. Saved count: " + saved.length
+      );
     } finally {
       button.disabled = false;
       button.textContent = "Confirm My Order";
@@ -241,108 +361,11 @@ function escapeHTML(value) {
   })[char]);
 }
 
-// Church admin order list
-
-function renderAdminOrders() {
-  const admin = document.getElementById("admin-orders");
-
-  const orders = JSON.parse(
-    localStorage.getItem("ebenezerOrders") || "[]"
-  );
-
-  if (orders.length === 0) {
-    admin.innerHTML = "<p>No orders received yet.</p>";
-    return;
-  }
-
-  admin.innerHTML = orders.map(order => `
-    <div class="admin-order">
-      <strong>${escapeHTML(order.id)}</strong>
-      <p>Customer: ${escapeHTML(order.name)}</p>
-      <p>Phone: ${escapeHTML(order.phone)}</p>
-      <p>Address: ${escapeHTML(order.address)}</p>
-      <p>Date: ${escapeHTML(order.date)}</p>
-      <p>Items:</p>
-      ${order.items.map(item => `
-        <p>${escapeHTML(item.name)} × ${item.quantity}
-        = ₹${item.subtotal}</p>
-      `).join("")}
-      <strong>Total: ₹${order.total}</strong>
-    </div>
-  `).join("");
-}
-
-// Download all orders as Excel-compatible CSV
-
-document.getElementById("export-orders")
-  .addEventListener("click", function() {
-
-    const orders = JSON.parse(
-      localStorage.getItem("ebenezerOrders") || "[]"
-    );
-
-    if (orders.length === 0) {
-      alert("No orders available to download.");
-      return;
-    }
-
-    const headers = [
-      "Order ID", "Date", "Customer Name",
-      "Address", "Phone", "Cake", "Quantity",
-      "Unit Price", "Subtotal", "Order Total"
-    ];
-
-    const rows = [];
-
-    orders.forEach(order => {
-      order.items.forEach(item => {
-        rows.push([
-          order.id,
-          order.date,
-          order.name,
-          order.address,
-          order.phone,
-          item.name,
-          item.quantity,
-          item.price,
-          item.subtotal,
-          order.total
-        ]);
-      });
-    });
-
-    function csvCell(value) {
-      let text = String(value ?? "");
-
-      // Prevent spreadsheet formula injection
-      if (/^[=+\-@\t\r]/.test(text)) {
-        text = "'" + text;
-      }
-
-      return '"' + text.replace(/"/g, '""') + '"';
-    }
-
-    const csv = [headers, ...rows]
-      .map(row => row.map(csvCell).join(","))
-      .join("\r\n");
-
-    const blob = new Blob(
-      ["\uFEFF" + csv],
-      { type: "text/csv;charset=utf-8;" }
-    );
-
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "EbenEzer-Christmas-Orders.csv";
-    link.click();
-
-    URL.revokeObjectURL(url);
-  });
-
 // Initial page loading
 
 renderCakes();
 renderCart();
-renderAdminOrders();
+
+// Existing orders saved before the sync flag existed count as unsynced,
+// so try them once on load without bothering the user.
+retryUnsyncedOrders({ silent: true });

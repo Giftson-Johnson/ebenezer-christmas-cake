@@ -117,8 +117,7 @@ button:hover {
 .cart-section,
 .customer-section,
 .checkout,
-.success,
-.admin-section {
+.success {
   background: white;
   padding: 22px;
   margin-top: 25px;
@@ -252,18 +251,6 @@ textarea {
 .success h2 {
   color: #205b3d;
   margin-bottom: 12px;
-}
-
-.admin-section summary {
-  cursor: pointer;
-  font-weight: bold;
-  color: #205b3d;
-}
-
-.admin-order {
-  border-bottom: 1px solid #ddd;
-  padding: 12px 0;
-  overflow-wrap: anywhere;
 }
 
 footer {
