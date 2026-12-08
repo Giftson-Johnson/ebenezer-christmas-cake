@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EbenEzer Christmas Cake - 2026</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="hero">
+    <div class="snow">❄ ✨ ❄</div>
+    <h1>🎄 EbenEzer 🎄</h1>
+    <h2>Christmas Cake - 2026</h2>
+    <p>A Season of Love, Joy & Sharing</p>
+    <p class="church">Made with love by our Church ❤️</p>
+  </header>
+
+  <main class="container">
+    <section class="welcome">
+      <h2>Celebrate Christmas with us!</h2>
+      <p>Order our delicious homemade Christmas cakes.</p>
+    </section>
+
+    <section>
+      <h2 class="section-title">🎂 Our Christmas Cakes</h2>
+      <div id="cake-list" class="cake-grid"></div>
+    </section>
+
+    <section class="cart-section">
+      <h2 class="section-title">🛒 Your Shopping Cart</h2>
+      <div id="cart-items">
+        <p class="empty">Your cart is empty. Add some cakes!</p>
+      </div>
+      <div class="total">
+        <span>Total Amount</span>
+        <span id="total">₹0</span>
+      </div>
+    </section>
+
+    <section class="customer-section">
+      <h2 class="section-title">📝 Customer Details</h2>
+
+      <form id="order-form">
+        <label for="name">Customer Name *</label>
+        <input id="name" type="text"
+          placeholder="Enter your full name" required>
+
+        <label for="address">Delivery Address *</label>
+        <textarea id="address" rows="3"
+          placeholder="Enter complete address" required></textarea>
+
+        <label for="phone">Phone Number *</label>
+        <input id="phone" type="tel"
+          placeholder="Enter phone number" required>
+
+        <button type="submit" class="main-button">
+          Proceed to Checkout →
+        </button>
+      </form>
+    </section>
+
+    <section id="checkout" class="checkout hidden">
+      <h2>🎄 Order Summary</h2>
+      <div id="order-summary"></div>
+
+      <div class="payment-box">
+        <h3>💳 Make Your Payment</h3>
+        <p>Scan the QR code below to make your payment.</p>
+
+        <img src="payment-qr.png"
+     alt="Church Payment QR Code"
+     class="payment-qr">
+
+        <!-- Later, replace the placeholder above with:
+        <img src="payment-qr.png" alt="Payment QR Code"
+             class="payment-qr">
+        -->
+
+        <p class="payment-note">
+          Please pay the exact amount shown above.
+        </p>
+      </div>
+
+      <button id="confirm-order" class="main-button">
+        Confirm My Order
+      </button>
+      <button id="edit-order" class="secondary-button">
+        ← Edit Order
+      </button>
+    </section>
+
+    <section id="success" class="success hidden">
+      <h2>🎉 Thank You!</h2>
+      <p>Your order has been saved on this device.</p>
+      <h3 id="success-id"></h3>
+      <p>We appreciate your support!</p>
+      <button id="new-order" class="main-button">
+        Place Another Order
+      </button>
+    </section>
+
+    <section class="admin-section">
+      <details>
+        <summary>Church Admin – View Saved Orders</summary>
+        <p>Orders saved in this browser are listed here.</p>
+        <button id="export-orders" class="secondary-button">
+          Download Orders (CSV)
+        </button>
+        <div id="admin-orders"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <h2>Merry Christmas! ❤️</h2>
+    <p>EbenEzer Christmas Cake - 2026</p>
+    <p>Thank you for supporting our Church.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
