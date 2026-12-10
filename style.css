@@ -426,13 +426,6 @@ footer h2 {
   margin: 2px 0 4px;
 }
 
-.desc {
-  font-size: 14px;
-  color: var(--muted);
-  line-height: 1.55;
-  flex: 1;
-}
-
 .cake-body .add-button,
 .cake-body .card-stepper {
   margin-top: 12px;
@@ -686,6 +679,16 @@ label {
 
 .req { color: var(--red-bright); }
 
+.field-hint {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  min-height: 1.2em;
+}
+
+.field-hint.warn { color: #b71f1f; }
+.field-hint.ok { color: #1e7a34; }
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -783,23 +786,6 @@ footer {
   text-align: center;
   padding: 44px 22px 40px;
   margin-top: 46px;
-  border-top: 3px solid #a41f1f;
-}
-
-.foot-frame {
-  position: absolute;
-  inset: 12px;
-  border: 1px solid #b83232;
-  border-radius: 12px;
-  pointer-events: none;
-}
-
-.foot-frame::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  border: 1px solid #c8a24d66;
-  border-radius: 8px;
 }
 
 .foot-inner {
@@ -807,6 +793,56 @@ footer {
   z-index: 1;
   max-width: 1000px;
   margin: 0 auto;
+}
+
+.footsnow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.footsnow span {
+  position: absolute;
+  top: -12%;
+  color: #ffffffcc;
+  font-size: 14px;
+  animation: fall linear infinite;
+}
+
+.footsnow span::before { content: "❄"; }
+
+.footsnow span:nth-child(1) { left: 6%; animation-duration: 11s; font-size: 13px; }
+.footsnow span:nth-child(2) { left: 18%; animation-duration: 14s; animation-delay: 2s; font-size: 17px; opacity: 0.8; }
+.footsnow span:nth-child(3) { left: 32%; animation-duration: 10s; animation-delay: 4.5s; font-size: 11px; }
+.footsnow span:nth-child(4) { left: 46%; animation-duration: 13s; animation-delay: 1s; font-size: 15px; opacity: 0.85; }
+.footsnow span:nth-child(5) { left: 60%; animation-duration: 12s; animation-delay: 3.4s; font-size: 12px; }
+.footsnow span:nth-child(6) { left: 74%; animation-duration: 15s; animation-delay: 0.6s; font-size: 18px; opacity: 0.75; }
+.footsnow span:nth-child(7) { left: 87%; animation-duration: 11.5s; animation-delay: 2.8s; font-size: 13px; }
+.footsnow span:nth-child(8) { left: 95%; animation-duration: 13.5s; animation-delay: 5s; font-size: 16px; opacity: 0.8; }
+
+.snowdrift {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -8px;
+  height: 10px;
+  pointer-events: none;
+  background:
+    radial-gradient(#ffffffd9 1.1px, transparent 1.3px),
+    radial-gradient(#bcd4eacc 1px, transparent 1.2px),
+    linear-gradient(180deg, #f5faff 0%, #d9e9f7 55%, #c4d9ef 100%);
+  background-size: 16px 13px, 11px 9px, auto;
+  background-position: 0 0, 5px 4px, 0 0;
+  border-radius: 50% 50% 0 0 / 14px 14px 0 0;
+  box-shadow: 0 -3px 12px #bcd4ea66;
+  animation: snowRise 120s linear infinite;
+}
+
+@keyframes snowRise {
+  0% { height: 10px; }
+  94% { height: 64px; }
+  100% { height: 10px; }
 }
 
 .foot-rule {
@@ -894,6 +930,8 @@ footer h2 {
   .tagline,
   .snowfall span,
   .sparkles span,
+  .footsnow span,
+  .snowdrift,
   .cake-card.enter,
   .card-stepper strong.pop,
   .total.pop {
@@ -902,5 +940,6 @@ footer h2 {
   }
 
   .snowfall,
-  .sparkles { display: none; }
+  .sparkles,
+  .footsnow { display: none; }
 }

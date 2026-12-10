@@ -83,8 +83,9 @@
             </div>
             <div class="field">
               <label for="phone">Phone Number <span class="req">*</span></label>
-              <input id="phone" type="tel"
-                placeholder="Enter 10-digit mobile number" required>
+              <input id="phone" type="tel" inputmode="numeric" autocomplete="tel"
+                maxlength="10" placeholder="Enter 10-digit mobile number" required>
+              <p id="phone-hint" class="field-hint" aria-live="polite"></p>
             </div>
           </div>
 
@@ -140,7 +141,8 @@
   </main>
 
   <footer>
-    <div class="foot-frame" aria-hidden="true"></div>
+    <div class="footsnow" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="snowdrift" aria-hidden="true"></div>
     <div class="foot-inner">
       <div class="foot-rule" aria-hidden="true">
         <span class="hline"></span>
@@ -182,7 +184,6 @@
         </svg>
       </div>
       <p class="foot-meta">
-        <span class="chevs">««</span>
         <span class="burst">✦</span>
         EbenEzer Christmas Cake - 2026
         <span class="dot">•</span>
@@ -190,7 +191,6 @@
         <span class="dot">•</span>
         Thank you for supporting our Church.
         <span class="burst">✦</span>
-        <span class="chevs">»»</span>
       </p>
     </div>
   </footer>

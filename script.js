@@ -2,10 +2,10 @@
 const ART_BASKET = `<svg viewBox="0 0 100 90" role="img" aria-label="Empty basket"><g><ellipse cx="50" cy="78" rx="30" ry="5" fill="#e8d9b8" opacity="0.7"/><path d="M28 52 L34 74 Q50 82 66 74 L72 52 Z" fill="#f6ecd4" stroke="#c2a05e" stroke-width="2"/><path d="M28 56 Q50 64 72 56 M30 62 Q50 70 70 62 M33 68 Q50 75 67 68" fill="none" stroke="#c2a05e" stroke-width="1.4"/><path d="M32 52 Q32 30 50 30 Q68 30 68 52" fill="none" stroke="#c2a05e" stroke-width="2.5"/><g><path d="M66 26 l10 -5 l-2 8 l7 4 l-8 2 l-1 7 l-5 -6 l-8 3 l4 -7 z" fill="#8fae94"/><g fill="#c0392b"><circle cx="71" cy="26" r="2"/><circle cx="75" cy="29" r="2"/></g></g><g fill="#e8c96a" opacity="0.8"><circle cx="18" cy="30" r="1.6"/><circle cx="84" cy="60" r="1.6"/></g></g></svg>`;
 
 const cakes = [
-  { id: 1, name: "Family Cake (1 kg)", badge: "1000 g", price: 400, img: "FAMILYCAKE.png", fit: "contain", bg: "#f7f1e5", desc: "Rich spiced fruit & nut plum cake, slow-baked for family gatherings (serves 10–12)." },
-  { id: 2, name: "Classic Cake (800 g)", badge: "800 g", price: 320, img: "Classic.png", fit: "contain", bg: "#f3efe4", desc: "Traditional homemade plum cake packed with rich dried fruits & cashews." },
-  { id: 3, name: "Medium Cake (500 g)", badge: "500 g", price: 200, img: "Medium Cake.png", fit: "contain", bg: "#f4f0e4", desc: "Half-kilo plum cake with the same rich fruit & spice - perfect for gifting." },
-  { id: 4, name: "Mini Cake (300 g)", badge: "300 g", price: 120, img: "image.png", fit: "contain", blend: true, desc: "A little taste of Christmas - a spiced mini cake for one or two to share." }
+  { id: 1, name: "Family Cake (1 kg)", badge: "1000 g", price: 400, img: "FAMILYCAKE.png", fit: "contain", bg: "#f7f1e5" },
+  { id: 2, name: "Classic Cake (800 g)", badge: "800 g", price: 320, img: "Classic.png", fit: "contain", bg: "#f3efe4" },
+  { id: 3, name: "Medium Cake (500 g)", badge: "500 g", price: 200, img: "Medium Cake.png", fit: "contain", bg: "#f4f0e4" },
+  { id: 4, name: "Mini Cake (300 g)", badge: "300 g", price: 120, img: "image.png", fit: "contain", blend: true }
 ];
 
 function cakeImg(cake) {
@@ -50,7 +50,6 @@ function renderCakes() {
       <div class="cake-body">
         <h3>${escapeHTML(cake.name)}</h3>
         <p class="price">₹${cake.price}</p>
-        <p class="desc">${escapeHTML(cake.desc)}</p>
         ${action}
       </div>
     </div>
