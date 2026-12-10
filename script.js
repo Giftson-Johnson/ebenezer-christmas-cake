@@ -1,10 +1,16 @@
 
+const ART_BASKET = `<svg viewBox="0 0 100 90" role="img" aria-label="Empty basket"><g><ellipse cx="50" cy="78" rx="30" ry="5" fill="#e8d9b8" opacity="0.7"/><path d="M28 52 L34 74 Q50 82 66 74 L72 52 Z" fill="#f6ecd4" stroke="#c2a05e" stroke-width="2"/><path d="M28 56 Q50 64 72 56 M30 62 Q50 70 70 62 M33 68 Q50 75 67 68" fill="none" stroke="#c2a05e" stroke-width="1.4"/><path d="M32 52 Q32 30 50 30 Q68 30 68 52" fill="none" stroke="#c2a05e" stroke-width="2.5"/><g><path d="M66 26 l10 -5 l-2 8 l7 4 l-8 2 l-1 7 l-5 -6 l-8 3 l4 -7 z" fill="#8fae94"/><g fill="#c0392b"><circle cx="71" cy="26" r="2"/><circle cx="75" cy="29" r="2"/></g></g><g fill="#e8c96a" opacity="0.8"><circle cx="18" cy="30" r="1.6"/><circle cx="84" cy="60" r="1.6"/></g></g></svg>`;
+
 const cakes = [
-  { id: 1, name: "1 KG", weight: "1000 grams", price: 400 },
-  { id: 2, name: "800 gm", weight: "800 grams", price: 320 },
-  { id: 3, name: "500 gm", weight: "500 grams", price: 200 },
-  { id: 4, name: "300 gm", weight: "300 grams", price: 120 }
+  { id: 1, name: "Family Cake (1 kg)", badge: "1000 g", price: 400, img: "generated_images/call_01a25ebb267e75aa8a41b8e6cf84cd86.jpg", desc: "Rich spiced fruit & nut plum cake, slow-baked for family gatherings (serves 10–12)." },
+  { id: 2, name: "Classic Cake (800 g)", badge: "800 g", price: 320, img: "generated_images/call_01a25ebb288676df97176fb68ecc7e27.jpg", desc: "Traditional homemade plum cake packed with rich dried fruits & cashews." },
+  { id: 3, name: "Medium Cake (500 g)", badge: "500 g", price: 200, img: "generated_images/call_01a25ebb2a5d71388d5bcfe8fb0a1598.jpg", desc: "Half-kilo plum cake with the same rich fruit & spice — perfect for gifting." },
+  { id: 4, name: "Mini Cake (300 g)", badge: "300 g", price: 120, img: "generated_images/call_01a25ebb2bcb75afbc120bded02b18be.png", desc: "A little taste of Christmas — a spiced mini cake for one or two to share." }
 ];
+
+function cakeImg(cake) {
+  return `<img src="${cake.img}" alt="${escapeHTML(cake.name)}" loading="lazy">`;
+}
 
 let cart = {};
 let currentOrder = null;
@@ -14,23 +20,48 @@ const cartItems = document.getElementById("cart-items");
 const totalElement = document.getElementById("total");
 const orderForm = document.getElementById("order-form");
 
+let firstCakeRender = true;
+
 function renderCakes() {
-  cakeList.innerHTML = cakes.map(cake => `
-    <div class="cake-card">
-      <h3>🎂 ${cake.name}</h3>
-      <p>${cake.weight}</p>
-      <p class="price">₹${cake.price}</p>
-      <button class="add-button"
-        onclick="addToCart(${cake.id})">
-        + Add to Cart
-      </button>
+  cakeList.innerHTML = cakes.map((cake, index) => {
+    const qty = cart[cake.id] || 0;
+    const enter = firstCakeRender
+      ? ` enter" style="animation-delay:${index * 70}ms`
+      : "";
+    const action = qty === 0
+      ? `<button class="add-button"
+          onclick="addToCart(${cake.id})">
+          + Add to Cart
+        </button>`
+      : `<div class="card-stepper">
+          <button onclick="changeQuantity(${cake.id}, -1)"
+            aria-label="Remove one ${escapeHTML(cake.name)}">−</button>
+          <strong>${qty}</strong>
+          <button onclick="changeQuantity(${cake.id}, 1)"
+            aria-label="Add one more ${escapeHTML(cake.name)}">+</button>
+        </div>`;
+    return `
+    <div class="cake-card${enter}">
+      <div class="cake-media">
+        <span class="weight-badge">${escapeHTML(cake.badge)}</span>
+        ${cakeImg(cake)}
+      </div>
+      <div class="cake-body">
+        <h3>${escapeHTML(cake.name)}</h3>
+        <p class="price">₹${cake.price}</p>
+        <p class="desc">${escapeHTML(cake.desc)}</p>
+        ${action}
+      </div>
     </div>
-  `).join("");
+  `;
+  }).join("");
+  firstCakeRender = false;
 }
 
 function addToCart(id) {
   cart[id] = (cart[id] || 0) + 1;
   renderCart();
+  renderCakes();
 }
 
 function changeQuantity(id, amount) {
@@ -41,6 +72,7 @@ function changeQuantity(id, amount) {
   }
 
   renderCart();
+  renderCakes();
 }
 
 function getTotal() {
@@ -53,36 +85,48 @@ function renderCart() {
   const selectedCakes = cakes.filter(
     cake => (cart[cake.id] || 0) > 0
   );
-
+  const count = selectedCakes.reduce((sum, cake) => sum + (cart[cake.id] || 0), 0);
+  const countPill = document.getElementById("cart-count");
+  if (countPill) {
+    countPill.textContent = count + (count === 1 ? " item" : " items");
+  }
+  const totalLabel = document.getElementById("total-label");
+  if (totalLabel) {
+    totalLabel.textContent = selectedCakes.length === 0 ? "Total:" : "Total Amount";
+  }
   if (selectedCakes.length === 0) {
     cartItems.innerHTML =
-      '<p class="empty">Your cart is empty. Add some cakes!</p>';
+      `<div class="empty-wrap">${ART_BASKET}` +
+      `<p>Your cart is empty.<br>Add some cakes!</p></div>`;
   } else {
     cartItems.innerHTML = selectedCakes.map(cake => `
       <div class="cart-row">
-        <div>
-          <strong>${cake.name}</strong><br>
-          ₹${cake.price} × ${cart[cake.id]}
-          = ₹${cake.price * cart[cake.id]}
-        </div>
-
-        <div class="quantity-controls">
-          <button onclick="changeQuantity(${cake.id}, -1)">−</button>
-          <strong>${cart[cake.id]}</strong>
-          <button onclick="changeQuantity(${cake.id}, 1)">+</button>
-          <button class="remove-button"
-            onclick="removeItem(${cake.id})">Remove</button>
+        <div class="cart-thumb">${cakeImg(cake)}</div>
+        <div class="cart-info">
+          <div class="cart-top">
+            <span class="cart-name">${escapeHTML(cake.name)}</span>
+            <span class="cart-price">₹${cake.price}</span>
+          </div>
+          <div class="qty">
+            <button onclick="changeQuantity(${cake.id}, -1)"
+              aria-label="Remove one ${escapeHTML(cake.name)}">−</button>
+            <strong>${cart[cake.id]}</strong>
+            <button onclick="changeQuantity(${cake.id}, 1)"
+              aria-label="Add one more ${escapeHTML(cake.name)}">+</button>
+          </div>
+          <div class="line-total">₹${cake.price} × ${cart[cake.id]} = ₹${cake.price * cart[cake.id]}</div>
         </div>
       </div>
     `).join("");
   }
 
   totalElement.textContent = "₹" + getTotal();
-}
-
-function removeItem(id) {
-  delete cart[id];
-  renderCart();
+  const totalBox = totalElement.closest(".total");
+  if (totalBox) {
+    totalBox.classList.remove("pop");
+    void totalBox.offsetWidth;
+    totalBox.classList.add("pop");
+  }
 }
 
 // Checkout
@@ -278,6 +322,7 @@ document.getElementById("confirm-order")
 
       cart = {};
       renderCart();
+      renderCakes();
       orderForm.reset();
 
       currentOrder = null;
@@ -313,6 +358,7 @@ document.getElementById("confirm-order")
 
       cart = {};
       renderCart();
+      renderCakes();
       orderForm.reset();
 
       currentOrder = null;
