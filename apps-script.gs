@@ -37,7 +37,15 @@ function doPost(e) {
     }
 
     const itemsText = (data.items || []).map(function (item) {
-      return item.name + " x " + item.quantity + " (Rs." + item.subtotal + ")";
+      var line = item.name + " x " + item.quantity + " (Rs." + item.subtotal + ")";
+      var packed = item.packedQty;
+      if (packed === undefined || packed === null) {
+        packed = item.packaging ? item.quantity : 0;
+      }
+      if (packed > 0) {
+        line += " [" + packed + "/" + item.quantity + " packed, packaging Rs." + (item.packagingTotal || 0) + "]";
+      }
+      return line;
     }).join("; ");
 
     sheet.appendRow([

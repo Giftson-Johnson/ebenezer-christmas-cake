@@ -2,10 +2,10 @@
 const ART_BASKET = `<svg viewBox="0 0 100 90" role="img" aria-label="Empty basket"><g><ellipse cx="50" cy="78" rx="30" ry="5" fill="#e8d9b8" opacity="0.7"/><path d="M28 52 L34 74 Q50 82 66 74 L72 52 Z" fill="#f6ecd4" stroke="#c2a05e" stroke-width="2"/><path d="M28 56 Q50 64 72 56 M30 62 Q50 70 70 62 M33 68 Q50 75 67 68" fill="none" stroke="#c2a05e" stroke-width="1.4"/><path d="M32 52 Q32 30 50 30 Q68 30 68 52" fill="none" stroke="#c2a05e" stroke-width="2.5"/><g><path d="M66 26 l10 -5 l-2 8 l7 4 l-8 2 l-1 7 l-5 -6 l-8 3 l4 -7 z" fill="#8fae94"/><g fill="#c0392b"><circle cx="71" cy="26" r="2"/><circle cx="75" cy="29" r="2"/></g></g><g fill="#e8c96a" opacity="0.8"><circle cx="18" cy="30" r="1.6"/><circle cx="84" cy="60" r="1.6"/></g></g></svg>`;
 
 const cakes = [
-  { id: 1, name: "Family Cake (1 kg)", badge: "1000 g", price: 400, img: "FAMILYCAKE.png", fit: "contain", bg: "#f7f1e5" },
-  { id: 2, name: "Classic Cake (800 g)", badge: "800 g", price: 320, img: "Classic.png", fit: "contain", bg: "#f3efe4" },
-  { id: 3, name: "Medium Cake (500 g)", badge: "500 g", price: 200, img: "Medium Cake.png", fit: "contain", bg: "#f4f0e4" },
-  { id: 4, name: "Mini Cake (300 g)", badge: "300 g", price: 120, img: "image.png", fit: "contain", blend: true }
+  { id: 1, name: "Family Cake (1 kg)", badge: "1000 g", price: 600, img: "FAMILYCAKE.png", fit: "contain", bg: "#f7f1e5" },
+  { id: 2, name: "Classic Cake (800 g)", badge: "800 g", price: 480, img: "Classic.png", fit: "contain", bg: "#f3efe4" },
+  { id: 3, name: "Medium Cake (500 g)", badge: "500 g", price: 250, img: "Medium Cake.png", fit: "contain", bg: "#f4f0e4" },
+  { id: 4, name: "Mini Cake (300 g)", badge: "300 g", price: 150, img: "image.png", fit: "contain", blend: true }
 ];
 
 function cakeImg(cake) {
@@ -13,8 +13,23 @@ function cakeImg(cake) {
   return `<img src="${cake.img}" alt="${escapeHTML(cake.name)}" loading="lazy"${cls ? ` class="${cls.trim()}"` : ""}>`;
 }
 
+const PACKAGING_PRICE = 30;
+
+// cart[id] = Array<boolean>; one entry per piece, true = that piece has gift packaging.
 let cart = {};
 let currentOrder = null;
+
+function getPieces(id) {
+  return cart[id] || [];
+}
+
+function getQty(id) {
+  return getPieces(id).length;
+}
+
+function getPackedCount(id) {
+  return getPieces(id).filter(Boolean).length;
+}
 
 const cakeList = document.getElementById("cake-list");
 const cartItems = document.getElementById("cart-items");
@@ -25,10 +40,25 @@ let firstCakeRender = true;
 
 function renderCakes() {
   cakeList.innerHTML = cakes.map((cake, index) => {
-    const qty = cart[cake.id] || 0;
+    const pieces = getPieces(cake.id);
+    const qty = pieces.length;
+    const packed = pieces.filter(Boolean).length;
     const enter = firstCakeRender
       ? ` enter" style="animation-delay:${index * 70}ms`
       : "";
+    const packSummary = qty === 0
+      ? ""
+      : `<div class="pack-summary">Packaging: ${packed}/${qty} pieces (+₹${packed * PACKAGING_PRICE})</div>
+        <div class="pack-list">
+          ${pieces.map((withPack, pieceIndex) => `
+            <label class="pack-opt pack-piece">
+              <input type="checkbox"
+                ${withPack ? "checked" : ""}
+                onchange="togglePiecePackaging(${cake.id}, ${pieceIndex}, this.checked)">
+              <span>Piece ${pieceIndex + 1} packaging (+₹${PACKAGING_PRICE})</span>
+            </label>
+          `).join("")}
+        </div>`;
     const action = qty === 0
       ? `<button class="add-button"
           onclick="addToCart(${cake.id})">
@@ -40,7 +70,8 @@ function renderCakes() {
           <strong>${qty}</strong>
           <button onclick="changeQuantity(${cake.id}, 1)"
             aria-label="Add one more ${escapeHTML(cake.name)}">+</button>
-        </div>`;
+        </div>
+        ${packSummary}`;
     return `
     <div class="cake-card${enter}">
       <div class="cake-media"${cake.bg ? ` style="background:${cake.bg}"` : ""}>
@@ -58,34 +89,105 @@ function renderCakes() {
   firstCakeRender = false;
 }
 
+function askPackagingForPiece(cake, pieceNumber) {
+  const label = cake ? cake.name : "this cake";
+  return window.confirm(
+    `Do you want gift packaging for "${label}" (piece ${pieceNumber})?\n+₹${PACKAGING_PRICE} for this piece.`
+  );
+}
+
 function addToCart(id) {
-  cart[id] = (cart[id] || 0) + 1;
+  const cake = cakes.find(c => c.id === id);
+  const pieces = getPieces(id);
+  const withPack = askPackagingForPiece(cake, pieces.length + 1);
+  cart[id] = [...pieces, withPack];
+  renderCart();
+  renderCakes();
+}
+
+function togglePiecePackaging(id, pieceIndex, checked) {
+  const pieces = getPieces(id);
+  if (pieceIndex < 0 || pieceIndex >= pieces.length) return;
+  const next = [...pieces];
+  next[pieceIndex] = !!checked;
+  cart[id] = next;
+  renderCart();
+  renderCakes();
+}
+
+function togglePackaging(id, checked) {
+  const pieces = getPieces(id);
+  if (pieces.length === 0) return;
+  cart[id] = pieces.map(() => !!checked);
+  renderCart();
+  renderCakes();
+}
+
+function removePiece(id, pieceIndex) {
+  const pieces = getPieces(id);
+  if (pieceIndex < 0 || pieceIndex >= pieces.length) return;
+  const next = pieces.filter((_, i) => i !== pieceIndex);
+  if (next.length === 0) {
+    delete cart[id];
+  } else {
+    cart[id] = next;
+  }
   renderCart();
   renderCakes();
 }
 
 function changeQuantity(id, amount) {
-  cart[id] = (cart[id] || 0) + amount;
-
-  if (cart[id] <= 0) {
-    delete cart[id];
+  const pieces = getPieces(id);
+  if (amount > 0) {
+    const cake = cakes.find(c => c.id === id);
+    for (let k = 0; k < amount; k++) {
+      const withPack = askPackagingForPiece(cake, getPieces(id).length + 1);
+      cart[id] = [...getPieces(id), withPack];
+    }
+  } else if (amount < 0) {
+    let next = [...pieces];
+    for (let k = 0; k < -amount && next.length > 0; k++) {
+      next.pop();
+    }
+    if (next.length === 0) {
+      delete cart[id];
+    } else {
+      cart[id] = next;
+    }
   }
 
   renderCart();
   renderCakes();
 }
 
-function getTotal() {
+function getPackagingTotal() {
   return cakes.reduce((sum, cake) => {
-    return sum + cake.price * (cart[cake.id] || 0);
+    return sum + PACKAGING_PRICE * getPackedCount(cake.id);
   }, 0);
+}
+
+function getCakesTotal() {
+  return cakes.reduce((sum, cake) => {
+    return sum + cake.price * getQty(cake.id);
+  }, 0);
+}
+
+function getTotal() {
+  return getCakesTotal() + getPackagingTotal();
+}
+
+function getLineTotal(cake) {
+  const qty = getQty(cake.id);
+  const base = cake.price * qty;
+  const pack = PACKAGING_PRICE * getPackedCount(cake.id);
+  return base + pack;
 }
 
 function renderCart() {
   const selectedCakes = cakes.filter(
-    cake => (cart[cake.id] || 0) > 0
+    cake => getQty(cake.id) > 0
   );
-  const count = selectedCakes.reduce((sum, cake) => sum + (cart[cake.id] || 0), 0);
+  const count = selectedCakes.reduce((sum, cake) => sum + getQty(cake.id), 0);
   const countPill = document.getElementById("cart-count");
   if (countPill) {
     countPill.textContent = count + (count === 1 ? " item" : " items");
@@ -99,7 +201,27 @@ function renderCart() {
       `<div class="empty-wrap">${ART_BASKET}` +
       `<p>Your cart is empty.<br>Add some cakes!</p></div>`;
   } else {
-    cartItems.innerHTML = selectedCakes.map(cake => `
+    cartItems.innerHTML = selectedCakes.map(cake => {
+      const pieces = getPieces(cake.id);
+      const qty = pieces.length;
+      const packed = pieces.filter(Boolean).length;
+      const packLine = packed > 0
+        ? `<div class="line-total">+ Packaging ₹${PACKAGING_PRICE} × ${packed} = ₹${PACKAGING_PRICE * packed}</div>`
+        : `<div class="line-total">No packaging selected</div>`;
+      const pieceRows = pieces.map((withPack, pieceIndex) => `
+        <div class="piece-row">
+          <label class="pack-opt cart-pack piece-check">
+            <input type="checkbox"
+              ${withPack ? "checked" : ""}
+              onchange="togglePiecePackaging(${cake.id}, ${pieceIndex}, this.checked)">
+            <span>Piece ${pieceIndex + 1} packaging (+₹${PACKAGING_PRICE})</span>
+          </label>
+          <button class="piece-remove"
+            onclick="removePiece(${cake.id}, ${pieceIndex})"
+            aria-label="Remove piece ${pieceIndex + 1} of ${escapeHTML(cake.name)}">×</button>
+        </div>
+      `).join("");
+      return `
       <div class="cart-row">
         <div class="cart-thumb">${cakeImg(cake)}</div>
         <div class="cart-info">
@@ -110,14 +232,20 @@ function renderCart() {
           <div class="qty">
             <button onclick="changeQuantity(${cake.id}, -1)"
               aria-label="Remove one ${escapeHTML(cake.name)}">−</button>
-            <strong>${cart[cake.id]}</strong>
+            <strong>${qty}</strong>
             <button onclick="changeQuantity(${cake.id}, 1)"
               aria-label="Add one more ${escapeHTML(cake.name)}">+</button>
           </div>
-          <div class="line-total">₹${cake.price} × ${cart[cake.id]} = ₹${cake.price * cart[cake.id]}</div>
+          <div class="piece-list">
+            ${pieceRows}
+          </div>
+          <div class="line-total">₹${cake.price} × ${qty} = ₹${cake.price * qty}</div>
+          ${packLine}
+          <div class="line-total line-grand">Item total: ₹${getLineTotal(cake)}</div>
         </div>
       </div>
-    `).join("");
+    `;
+    }).join("");
   }
 
   totalElement.textContent = "₹" + getTotal();
@@ -154,13 +282,20 @@ orderForm.addEventListener("submit", function(event) {
     address: address,
     phone: phone,
     items: cakes
-      .filter(cake => (cart[cake.id] || 0) > 0)
+      .filter(cake => getQty(cake.id) > 0)
       .map(cake => ({
         name: cake.name,
-        quantity: cart[cake.id],
+        quantity: getQty(cake.id),
+        packedQty: getPackedCount(cake.id),
+        pieces: [...getPieces(cake.id)],
         price: cake.price,
-        subtotal: cake.price * cart[cake.id]
+        packaging: getPackedCount(cake.id) > 0,
+        packagingRate: PACKAGING_PRICE,
+        packagingTotal: PACKAGING_PRICE * getPackedCount(cake.id),
+        subtotal: getLineTotal(cake)
       })),
+    cakesTotal: getCakesTotal(),
+    packagingTotal: getPackagingTotal(),
     total: getTotal(),
     date: new Date().toLocaleString("en-IN")
   };
@@ -172,17 +307,26 @@ function showCheckout() {
   const checkout = document.getElementById("checkout");
   const summary = document.getElementById("order-summary");
 
+  const packSummary = currentOrder.packagingTotal > 0
+    ? `<p>Cakes: ₹${currentOrder.cakesTotal}<br>Packaging: ₹${currentOrder.packagingTotal}</p>`
+    : "";
   summary.innerHTML = `
     <p><strong>Order ID:</strong> ${currentOrder.id}</p>
     <p><strong>Name:</strong> ${escapeHTML(currentOrder.name)}</p>
     <p><strong>Address:</strong> ${escapeHTML(currentOrder.address)}</p>
     <p><strong>Phone:</strong> ${escapeHTML(currentOrder.phone)}</p>
     <hr style="margin:15px 0">
-    ${currentOrder.items.map(item => `
-      <p>${item.name} × ${item.quantity}
-      = ₹${item.subtotal}</p>
-    `).join("")}
+    ${currentOrder.items.map(item => {
+      const packNote = (item.packedQty || 0) > 0
+        ? ` <span style="color:#6f6a5e">(${(item.packedQty || 0)}/${item.quantity} packed, +₹${item.packagingTotal})</span>`
+        : ` <span style="color:#6f6a5e">(no packaging)</span>`;
+      return `
+      <p>${escapeHTML(item.name)} × ${item.quantity}
+      = ₹${item.subtotal}${packNote}</p>
+    `;
+    }).join("")}
     <hr style="margin:15px 0">
+    ${packSummary}
     <h3>Total: ₹${currentOrder.total}</h3>
   `;
 

@@ -885,6 +885,99 @@ footer h2 {
 
 .foot-meta .spriglet { flex-shrink: 0; }
 
+/* ---------- Packaging option ---------- */
+
+.pack-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #5f5a4e;
+  cursor: pointer;
+  line-height: 1.4;
+}
+
+.pack-opt input {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  accent-color: #a51414;
+  cursor: pointer;
+}
+
+.cart-pack {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.pack-summary {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.pack-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.pack-piece {
+  margin-top: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.piece-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px;
+  background: #faf6ec;
+  border: 1px dashed var(--gold);
+  border-radius: 10px;
+}
+
+.piece-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.piece-check {
+  flex: 1;
+  margin-top: 0;
+}
+
+.piece-remove {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #d9cfb6;
+  color: #a51414;
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.piece-remove:hover {
+  background: #a51414;
+  color: #fff;
+}
+
+.line-grand {
+  font-weight: 700;
+  color: var(--ink);
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
