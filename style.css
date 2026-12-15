@@ -978,6 +978,121 @@ footer h2 {
   color: var(--ink);
 }
 
+/* ---------- Packaging popup ---------- */
+
+.pack-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  background: #0e2b1f99;
+  backdrop-filter: blur(2px);
+}
+
+.pack-modal.hidden {
+  display: none;
+}
+
+.pack-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  background: var(--cream);
+  border: 1px solid var(--gold);
+  border-radius: 16px;
+  box-shadow: 0 18px 60px #00000055;
+  padding: 26px 22px 22px;
+  text-align: center;
+  animation: packPop 0.22s ease both;
+}
+
+@keyframes packPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.pack-modal-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  border: 1px solid #d9cfb6;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.pack-modal-close:hover {
+  background: var(--green-soft);
+}
+
+.pack-modal-ico {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.pack-modal-card h3 {
+  font-size: 24px;
+  color: var(--red);
+  margin: 8px 0 4px;
+}
+
+.pack-modal-cake {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.pack-modal-cake img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #eee0bf;
+}
+
+.pack-modal-text {
+  font-size: 14.5px;
+  color: #5f5a4e;
+  margin: 8px 0 0;
+}
+
+.pack-modal-text strong {
+  color: var(--red-bright);
+}
+
+.pack-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.pack-modal-btn {
+  margin-top: 0;
+  width: 100%;
+  padding: 12px 8px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+.pack-modal-price {
+  white-space: nowrap;
+}
+
 /* ---------- Responsive ---------- */
 
 @media (max-width: 900px) {
@@ -1027,6 +1142,7 @@ footer h2 {
   .snowdrift,
   .cake-card.enter,
   .card-stepper strong.pop,
+  .pack-modal-card,
   .total.pop {
     animation: none !important;
     transition: none !important;

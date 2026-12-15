@@ -89,18 +89,82 @@ function renderCakes() {
   firstCakeRender = false;
 }
 
+let packModalQueue = [];
+let packModalBusy = false;
+let packModalCurrent = null;
+
 function askPackagingForPiece(cake, pieceNumber) {
-  const label = cake ? cake.name : "this cake";
-  return window.confirm(
-    `Do you want gift packaging for "${label}" (piece ${pieceNumber})?\n+₹${PACKAGING_PRICE} for this piece.`
-  );
+  return new Promise((resolve) => {
+    if (!document.getElementById("pack-modal")) {
+      const label = cake ? cake.name : "this cake";
+      resolve(window.confirm(
+        `Do you want gift packaging for "${label}" (piece ${pieceNumber})?\n+₹${PACKAGING_PRICE} for this piece.`
+      ));
+      return;
+    }
+    packModalQueue.push({ cake, pieceNumber, resolve });
+    pumpPackModal();
+  });
 }
 
-function addToCart(id) {
+function pumpPackModal() {
+  if (packModalBusy) return;
+  const next = packModalQueue.shift();
+  if (!next) return;
+  packModalBusy = true;
+  if (next.cake) {
+    next.pieceNumber = getPieces(next.cake.id).length + 1;
+  }
+  packModalCurrent = next;
+  const modal = document.getElementById("pack-modal");
+  const cakeBox = document.getElementById("pack-modal-cake");
+  const text = document.getElementById("pack-modal-text");
+  const yesBtn = document.getElementById("pack-modal-yes");
+  const cake = next.cake;
+  if (cakeBox) {
+    cakeBox.innerHTML = cake
+      ? `<img src="${cake.img}" alt="">` +
+        `<span>${escapeHTML(cake.name)} &bull; Piece ${next.pieceNumber}</span>`
+      : `<span>Piece ${next.pieceNumber}</span>`;
+  }
+  if (text) {
+    text.innerHTML =
+      `Add gift packaging for this piece?<br><strong>+₹${PACKAGING_PRICE}</strong> per piece.`;
+  }
+  if (yesBtn) {
+    yesBtn.innerHTML = `Yes, pack it 🎁<br><span class="pack-modal-price">+ ₹${PACKAGING_PRICE}</span>`;
+  }
+  if (modal) {
+    modal.classList.remove("hidden");
+  }
+  document.body.style.overflow = "hidden";
+  if (yesBtn && yesBtn.focus) {
+    setTimeout(() => yesBtn.focus(), 0);
+  }
+}
+
+function settlePackModal(result) {
+  const modal = document.getElementById("pack-modal");
+  if (modal) {
+    modal.classList.add("hidden");
+  }
+  document.body.style.overflow = "";
+  const current = packModalCurrent;
+  packModalCurrent = null;
+  packModalBusy = false;
+  if (current) {
+    current.resolve(result);
+  }
+  if (packModalQueue.length > 0) {
+    setTimeout(pumpPackModal, 0);
+  }
+}
+
+async function addToCart(id) {
   const cake = cakes.find(c => c.id === id);
   const pieces = getPieces(id);
-  const withPack = askPackagingForPiece(cake, pieces.length + 1);
-  cart[id] = [...pieces, withPack];
+  const withPack = await askPackagingForPiece(cake, pieces.length + 1);
+  cart[id] = [...getPieces(id), withPack];
   renderCart();
   renderCakes();
 }
@@ -136,12 +200,12 @@ function removePiece(id, pieceIndex) {
   renderCakes();
 }
 
-function changeQuantity(id, amount) {
+async function changeQuantity(id, amount) {
   const pieces = getPieces(id);
   if (amount > 0) {
     const cake = cakes.find(c => c.id === id);
     for (let k = 0; k < amount; k++) {
-      const withPack = askPackagingForPiece(cake, getPieces(id).length + 1);
+      const withPack = await askPackagingForPiece(cake, getPieces(id).length + 1);
       cart[id] = [...getPieces(id), withPack];
     }
   } else if (amount < 0) {
@@ -538,6 +602,35 @@ document.getElementById("new-order")
     document.querySelector(".welcome")
       .scrollIntoView({ behavior: "smooth" });
   });
+
+// Packaging popup wiring
+
+(function wirePackModal() {
+  const modal = document.getElementById("pack-modal");
+  if (!modal) return;
+  const yesBtn = document.getElementById("pack-modal-yes");
+  const noBtn = document.getElementById("pack-modal-no");
+  const closeBtn = document.getElementById("pack-modal-close");
+  if (yesBtn) {
+    yesBtn.addEventListener("click", () => settlePackModal(true));
+  }
+  if (noBtn) {
+    noBtn.addEventListener("click", () => settlePackModal(false));
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener("click", () => settlePackModal(false));
+  }
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) {
+      settlePackModal(false);
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+      settlePackModal(false);
+    }
+  });
+})();
 
 // Safe display of customer text
 
