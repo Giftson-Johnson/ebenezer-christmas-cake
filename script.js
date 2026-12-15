@@ -4,8 +4,8 @@ const ART_BASKET = `<svg viewBox="0 0 100 90" role="img" aria-label="Empty baske
 const cakes = [
   { id: 1, name: "Family Cake (1 kg)", badge: "1000 g", price: 600, img: "FAMILYCAKE.png", fit: "contain", bg: "#f7f1e5" },
   { id: 2, name: "Classic Cake (800 g)", badge: "800 g", price: 480, img: "Classic.png", fit: "contain", bg: "#f3efe4" },
-  { id: 3, name: "Medium Cake (500 g)", badge: "500 g", price: 250, img: "Medium Cake.png", fit: "contain", bg: "#f4f0e4" },
-  { id: 4, name: "Mini Cake (300 g)", badge: "300 g", price: 150, img: "image.png", fit: "contain", blend: true }
+  { id: 3, name: "Medium Cake (500 g)", badge: "500 g", price: 300, img: "Medium Cake.png", fit: "contain", bg: "#f4f0e4" },
+  { id: 4, name: "Mini Cake (300 g)", badge: "300 g", price: 180, img: "image.png", fit: "contain", blend: true }
 ];
 
 function cakeImg(cake) {
