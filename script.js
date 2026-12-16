@@ -632,6 +632,55 @@ document.getElementById("new-order")
   });
 })();
 
+// Early-bird offer popup on page load
+
+function showOfferModal() {
+  const modal = document.getElementById("offer-modal");
+  if (!modal) return;
+  modal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  const orderBtn = document.getElementById("offer-modal-order");
+  if (orderBtn && orderBtn.focus) {
+    setTimeout(() => orderBtn.focus(), 0);
+  }
+}
+
+function hideOfferModal() {
+  const modal = document.getElementById("offer-modal");
+  if (!modal) return;
+  modal.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+(function wireOfferModal() {
+  const modal = document.getElementById("offer-modal");
+  if (!modal) return;
+  const closeBtn = document.getElementById("offer-modal-close");
+  const orderBtn = document.getElementById("offer-modal-order");
+  if (closeBtn) {
+    closeBtn.addEventListener("click", hideOfferModal);
+  }
+  if (orderBtn) {
+    orderBtn.addEventListener("click", () => {
+      hideOfferModal();
+      const cakesSection = document.querySelector(".cakes-section");
+      if (cakesSection && cakesSection.scrollIntoView) {
+        cakesSection.scrollIntoView({ behavior: "smooth" });
+      }
+    });
+  }
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) {
+      hideOfferModal();
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !modal.classList.contains("hidden")) {
+      hideOfferModal();
+    }
+  });
+})();
+
 // Safe display of customer text
 
 function escapeHTML(value) {
@@ -648,6 +697,9 @@ function escapeHTML(value) {
 
 renderCakes();
 renderCart();
+
+// Early-bird offer popup shortly after the page opens.
+setTimeout(showOfferModal, 600);
 
 // Existing orders saved before the sync flag existed count as unsynced,
 // so try them once on load without bothering the user.
