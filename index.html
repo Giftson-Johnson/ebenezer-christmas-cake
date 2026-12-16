@@ -84,7 +84,8 @@
             <div class="field">
               <label for="phone">Phone Number <span class="req">*</span></label>
               <input id="phone" type="tel" inputmode="numeric" autocomplete="tel"
-                maxlength="10" placeholder="Enter 10-digit mobile number" required>
+                maxlength="10" pattern="[0-9]{10}" title="Enter a 10-digit mobile number"
+                placeholder="Enter 10-digit mobile number" required>
               <p id="phone-hint" class="field-hint" aria-live="polite"></p>
             </div>
           </div>

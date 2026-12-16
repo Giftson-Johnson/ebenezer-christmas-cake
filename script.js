@@ -321,6 +321,31 @@ function renderCart() {
   }
 }
 
+// Phone field: digits only, max 10, with live hint.
+(function wirePhoneInput() {
+  const phoneInput = document.getElementById("phone");
+  const phoneHint = document.getElementById("phone-hint");
+  if (!phoneInput) return;
+  phoneInput.addEventListener("input", () => {
+    const digits = phoneInput.value.replace(/\D/g, "").slice(0, 10);
+    if (phoneInput.value !== digits) {
+      phoneInput.value = digits;
+    }
+    if (phoneHint) {
+      if (digits.length === 0) {
+        phoneHint.textContent = "";
+        phoneHint.className = "field-hint";
+      } else if (digits.length < 10) {
+        phoneHint.textContent = `Enter ${10 - digits.length} more digit${digits.length === 9 ? "" : "s"}.`;
+        phoneHint.className = "field-hint warn";
+      } else {
+        phoneHint.textContent = "Valid 10-digit number ✓";
+        phoneHint.className = "field-hint ok";
+      }
+    }
+  });
+})();
+
 // Checkout
 
 orderForm.addEventListener("submit", function(event) {
@@ -336,6 +361,12 @@ orderForm.addEventListener("submit", function(event) {
 
   if (!name || !phone) {
     alert("Please complete all customer details.");
+    return;
+  }
+
+  if (!/^[0-9]{10}$/.test(phone)) {
+    alert("Please enter a valid 10-digit mobile number (digits only).");
+    document.getElementById("phone").focus();
     return;
   }
 

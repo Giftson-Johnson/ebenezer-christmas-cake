@@ -11,6 +11,16 @@ function doGet() {
   ).setMimeType(ContentService.MimeType.TEXT);
 }
 
+// Returns 0-3 for the 1 KG / 800 gm / 500 gm / 300 gm columns, or -1.
+function weightColumnIndex(name) {
+  var n = String(name || "");
+  if (/1\s*kg/i.test(n)) return 0;
+  if (/800\s*g/i.test(n)) return 1;
+  if (/500\s*g/i.test(n)) return 2;
+  if (/300\s*g/i.test(n)) return 3;
+  return -1;
+}
+
 function doPost(e) {
   try {
     if (!e || !e.postData || !e.postData.contents) {
@@ -31,22 +41,50 @@ function doPost(e) {
 
     if (sheet.getLastRow() === 0) {
       sheet.appendRow([
-        "Order ID", "Date", "Customer Name", "Phone",
-        "Address", "Items", "Order Total", "Received At"
+        "Order ID", "Date", "Customer Name", "Phone", "Address",
+        "1 KG", "800 gm", "500 gm", "300 gm",
+        "Total Cakes", "Total Amount"
       ]);
     }
 
-    const itemsText = (data.items || []).map(function (item) {
-      var line = item.name + " x " + item.quantity + " (Rs." + item.subtotal + ")";
-      var packed = item.packedQty;
-      if (packed === undefined || packed === null) {
-        packed = item.packaging ? item.quantity : 0;
+    // Map each item to its weight column: 1 KG, 800 gm, 500 gm, 300 gm.
+    var weights = [0, 0, 0, 0];
+    var packedWeights = [0, 0, 0, 0];
+    var weightLabels = ["1KG", "800gm", "500gm", "300gm"];
+    var totalQty = 0;
+    (data.items || []).forEach(function (item) {
+      var qty = Number(item.quantity) || 0;
+      totalQty += qty;
+      var idx = weightColumnIndex(item.name);
+      if (idx < 0) {
+        // Fallback by unit price in case a cake is renamed.
+        if (item.price === 599) idx = 0;
+        else if (item.price === 499) idx = 1;
+        else if (item.price === 319) idx = 2;
+        else if (item.price === 199) idx = 3;
       }
-      if (packed > 0) {
-        line += " [" + packed + "/" + item.quantity + " packed, packaging Rs." + (item.packagingTotal || 0) + "]";
+      if (idx >= 0) {
+        weights[idx] += qty;
+        packedWeights[idx] += Number(item.packedQty) || 0;
       }
-      return line;
-    }).join("; ");
+    });
+
+    // Per-weight packaging summary, e.g. "1KG 1/2; 300gm 1/1".
+    var packParts = [];
+    for (var w = 0; w < 4; w++) {
+      if (weights[w] > 0 && packedWeights[w] > 0) {
+        packParts.push(weightLabels[w] + " " + packedWeights[w] + "/" + weights[w]);
+      }
+    }
+    var packTotal = Number(data.packagingTotal) || 0;
+
+    // Label the extra columns on sheets created before they existed.
+    if (!sheet.getRange(1, 12).getValue()) {
+      sheet.getRange(1, 12).setValue("Packaging");
+    }
+    if (!sheet.getRange(1, 13).getValue()) {
+      sheet.getRange(1, 13).setValue("Packaging (Rs)");
+    }
 
     sheet.appendRow([
       data.id,
@@ -54,9 +92,14 @@ function doPost(e) {
       data.name,
       String(data.phone),
       data.address || "",
-      itemsText,
+      weights[0] || "",
+      weights[1] || "",
+      weights[2] || "",
+      weights[3] || "",
+      totalQty,
       data.total,
-      new Date()
+      packParts.join("; "),
+      packTotal || ""
     ]);
 
     return ContentService.createTextOutput(
