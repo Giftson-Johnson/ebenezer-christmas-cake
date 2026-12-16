@@ -332,10 +332,9 @@ orderForm.addEventListener("submit", function(event) {
   }
 
   const name = document.getElementById("name").value.trim();
-  const address = document.getElementById("address").value.trim();
   const phone = document.getElementById("phone").value.trim();
 
-  if (!name || !address || !phone) {
+  if (!name || !phone) {
     alert("Please complete all customer details.");
     return;
   }
@@ -343,7 +342,6 @@ orderForm.addEventListener("submit", function(event) {
   currentOrder = {
     id: "EBZ-" + Date.now(),
     name: name,
-    address: address,
     phone: phone,
     items: cakes
       .filter(cake => getQty(cake.id) > 0)
@@ -377,7 +375,6 @@ function showCheckout() {
   summary.innerHTML = `
     <p><strong>Order ID:</strong> ${currentOrder.id}</p>
     <p><strong>Name:</strong> ${escapeHTML(currentOrder.name)}</p>
-    <p><strong>Address:</strong> ${escapeHTML(currentOrder.address)}</p>
     <p><strong>Phone:</strong> ${escapeHTML(currentOrder.phone)}</p>
     <hr style="margin:15px 0">
     ${currentOrder.items.map(item => {

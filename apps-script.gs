@@ -53,7 +53,7 @@ function doPost(e) {
       data.date,
       data.name,
       String(data.phone),
-      data.address,
+      data.address || "",
       itemsText,
       data.total,
       new Date()
