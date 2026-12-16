@@ -397,7 +397,7 @@ function showCheckout() {
 
 
 const GOOGLE_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbwxNjy6XhI84zlRn4yYVynPxDbGR2Zgsn6oktoO14h5_hZ7T30prggsMpv7FVo-j8Q/exec";
+  "https://script.google.com/macros/s/AKfycbypTkPjDvBvgMtF6N2O8Ei_bxtauyiEAePu86cdGWFNqQjFeBmRhTgn7OQOw9dFFIw/exec";
 
 function loadLocalOrders() {
   try {
