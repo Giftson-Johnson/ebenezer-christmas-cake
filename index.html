@@ -109,9 +109,26 @@
      alt="Church Payment QR Code"
      class="payment-qr">
 
+        <div class="upi-details">
+          <p class="upi-row"><span>UPI ID:</span> <strong id="upi-id">8920056186@superyes</strong>
+            <button id="copy-upi" class="upi-copy" type="button">Copy</button></p>
+          <p class="upi-row"><span>Phone:</span> <strong>8920056186</strong></p>
+        </div>
+
         <p class="payment-note">
           Pay 50% advance to confirm your order; remaining 50% can be paid at the time of delivery.
         </p>
+        <div class="pay-status">
+          <label class="pack-opt">
+            <input id="paid-check" type="checkbox">
+            <span>I have completed the payment</span>
+          </label>
+          <div id="txn-wrap" class="field hidden">
+            <label for="txn-id">Transaction ID / UTR (optional)</label>
+            <input id="txn-id" type="text" placeholder="Enter UPI / bank transaction ID"
+              maxlength="30" autocomplete="off">
+          </div>
+        </div>
       </div>
 
       <button id="confirm-order" class="main-button">
@@ -126,6 +143,7 @@
       <h2>🎉 Thank You!</h2>
       <p>Your order has been saved on this device.</p>
       <h3 id="success-id"></h3>
+      <p id="success-pay-note"></p>
       <p id="success-sync-note"></p>
       <p>We appreciate your support!</p>
       <button id="new-order" class="main-button">

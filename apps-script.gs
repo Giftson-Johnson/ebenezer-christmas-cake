@@ -43,7 +43,9 @@ function doPost(e) {
       sheet.appendRow([
         "Order ID", "Date", "Customer Name", "Phone", "Address",
         "1 KG", "800 gm", "500 gm", "300 gm",
-        "Total Cakes", "Total Amount"
+        "Total Cakes", "Total Amount",
+        "Packaging", "Packaging (Rs)",
+        "Payment Status", "Transaction ID"
       ]);
     }
 
@@ -85,6 +87,12 @@ function doPost(e) {
     if (!sheet.getRange(1, 13).getValue()) {
       sheet.getRange(1, 13).setValue("Packaging (Rs)");
     }
+    if (!sheet.getRange(1, 14).getValue()) {
+      sheet.getRange(1, 14).setValue("Payment Status");
+    }
+    if (!sheet.getRange(1, 15).getValue()) {
+      sheet.getRange(1, 15).setValue("Transaction ID");
+    }
 
     sheet.appendRow([
       data.id,
@@ -99,7 +107,9 @@ function doPost(e) {
       totalQty,
       data.total,
       packParts.join("; "),
-      packTotal || ""
+      packTotal || "",
+      data.paymentStatus || "Pending",
+      data.transactionId || ""
     ]);
 
     return ContentService.createTextOutput(

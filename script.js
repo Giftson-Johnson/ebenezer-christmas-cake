@@ -422,9 +422,80 @@ function showCheckout() {
     <h3>Total: ₹${currentOrder.total}</h3>
   `;
 
+  const paidCheck = document.getElementById("paid-check");
+  const txnInput = document.getElementById("txn-id");
+  const txnWrap = document.getElementById("txn-wrap");
+  if (paidCheck) paidCheck.checked = false;
+  if (txnInput) txnInput.value = "";
+  if (txnWrap) txnWrap.classList.add("hidden");
+
   checkout.classList.remove("hidden");
   checkout.scrollIntoView({ behavior: "smooth" });
 }
+
+function getPaymentDetails() {
+  const paidCheck = document.getElementById("paid-check");
+  const txnInput = document.getElementById("txn-id");
+  const paid = !!(paidCheck && paidCheck.checked);
+  const transactionId = paid && txnInput ? txnInput.value.trim() : "";
+  return { paid, transactionId };
+}
+
+function resetPaymentBox() {
+  const paidCheck = document.getElementById("paid-check");
+  const txnInput = document.getElementById("txn-id");
+  const txnWrap = document.getElementById("txn-wrap");
+  if (paidCheck) paidCheck.checked = false;
+  if (txnInput) txnInput.value = "";
+  if (txnWrap) txnWrap.classList.add("hidden");
+}
+
+function showPaymentOnSuccess(payment) {
+  const payNote = document.getElementById("success-pay-note");
+  if (payNote) {
+    payNote.textContent = payment.paid
+      ? "Payment: Paid" + (payment.transactionId ? " (Txn ID: " + payment.transactionId + ")" : "")
+      : "Payment: Pending (50% advance due).";
+  }
+}
+
+// Copy UPI ID to clipboard.
+(function wireUpiCopy() {
+  const copyBtn = document.getElementById("copy-upi");
+  if (!copyBtn) return;
+  copyBtn.addEventListener("click", async () => {
+    const upiId = document.getElementById("upi-id");
+    const text = upiId ? upiId.textContent.trim() : "";
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch (error) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+    }
+    const original = copyBtn.textContent;
+    copyBtn.textContent = "Copied!";
+    setTimeout(() => { copyBtn.textContent = original; }, 1500);
+  });
+})();
+
+// Payment section wiring: show Transaction ID box only when paid is checked.
+(function wirePaymentBox() {
+  const paidCheck = document.getElementById("paid-check");
+  const txnWrap = document.getElementById("txn-wrap");
+  if (!paidCheck || !txnWrap) return;
+  paidCheck.addEventListener("change", () => {
+    txnWrap.classList.toggle("hidden", !paidCheck.checked);
+    if (paidCheck.checked) {
+      const txnInput = document.getElementById("txn-id");
+      if (txnInput) txnInput.focus();
+    }
+  });
+})();
 
 
 const GOOGLE_SCRIPT_URL =
@@ -519,6 +590,10 @@ document.getElementById("confirm-order")
 
     if (!currentOrder) return;
 
+    const payment = getPaymentDetails();
+    currentOrder.paymentStatus = payment.paid ? "Paid" : "Pending";
+    currentOrder.transactionId = payment.transactionId;
+
     const button = this;
     button.disabled = true;
     button.textContent = "Submitting Order...";
@@ -546,6 +621,8 @@ document.getElementById("confirm-order")
       document.getElementById("success-id").textContent =
         "Order ID: " + currentOrder.id;
 
+      showPaymentOnSuccess(payment);
+
       const syncNote = document.getElementById("success-sync-note");
       if (syncNote) {
         syncNote.textContent =
@@ -560,6 +637,7 @@ document.getElementById("confirm-order")
       renderCart();
       renderCakes();
       orderForm.reset();
+      resetPaymentBox();
 
       currentOrder = null;
 
@@ -579,6 +657,8 @@ document.getElementById("confirm-order")
       document.getElementById("success-id").textContent =
         "Order ID: " + currentOrder.id;
 
+      showPaymentOnSuccess(payment);
+
       const syncNote = document.getElementById("success-sync-note");
       if (syncNote) {
         const reason = error && error.name === "AbortError"
@@ -596,6 +676,7 @@ document.getElementById("confirm-order")
       renderCart();
       renderCakes();
       orderForm.reset();
+      resetPaymentBox();
 
       currentOrder = null;
 

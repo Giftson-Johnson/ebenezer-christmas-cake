@@ -759,9 +759,58 @@ textarea { resize: vertical; min-height: 96px; }
   box-shadow: 0 4px 16px #0000001f;
 }
 
+.upi-details {
+  margin: 0 auto;
+  max-width: 320px;
+  background: #fff;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.upi-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  margin: 4px 0;
+}
+
+.upi-row span {
+  color: var(--muted);
+}
+
+.upi-copy {
+  padding: 4px 12px;
+  font-size: 13px;
+  border-radius: 7px;
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid #c9d8cc;
+}
+
 .payment-note {
   font-size: 13px;
   color: #666;
+}
+
+.pay-status {
+  margin-top: 14px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid var(--card-line);
+  border-radius: 10px;
+  text-align: left;
+}
+
+.pay-status .pack-opt {
+  margin-top: 0;
+}
+
+.pay-status .field {
+  margin-top: 10px;
 }
 
 .success {
